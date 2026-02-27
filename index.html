@@ -1,0 +1,1975 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <title>Gym Logger</title>
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0, maximum-scale=1.0"
+        />
+
+        <style>
+            :root {
+                --bg: #020617;
+                --bg-card: #020617;
+                --accent: #22c55e;
+                --accent-soft: rgba(34, 197, 94, 0.12);
+                --accent-strong: rgba(34, 197, 94, 0.25);
+                --text: #e5e7eb;
+                --muted: #9ca3af;
+                --danger: #f97373;
+                --border: #1f2937;
+                --radius-lg: 18px;
+                --radius-md: 12px;
+                --shadow-soft: 0 14px 38px rgba(15, 23, 42, 0.85);
+                --blur: 10px;
+            }
+
+            * {
+                box-sizing: border-box;
+                -webkit-tap-highlight-color: transparent;
+            }
+
+            body {
+                margin: 0;
+                font-family:
+                    system-ui,
+                    -apple-system,
+                    BlinkMacSystemFont,
+                    "SF Pro Text",
+                    "Segoe UI",
+                    sans-serif;
+                background:
+                    radial-gradient(
+                        circle at -10% 0%,
+                        #22c55e22 0,
+                        transparent 45%
+                    ),
+                    radial-gradient(
+                        circle at 110% 0%,
+                        #0ea5e922 0,
+                        transparent 45%
+                    ),
+                    #020617;
+                color: var(--text);
+                min-height: 100vh;
+                display: flex;
+                align-items: stretch;
+                justify-content: center;
+                padding: 16px;
+            }
+
+            .app-shell {
+                width: 100%;
+                max-width: 520px;
+                border-radius: 28px;
+                padding: 18px 16px 20px;
+                background:
+                    radial-gradient(
+                        circle at 0 0,
+                        rgba(15, 23, 42, 0.96),
+                        #020617 55%
+                    ),
+                    #020617;
+                box-shadow: 0 26px 80px rgba(0, 0, 0, 0.95);
+                border: 1px solid rgba(148, 163, 184, 0.28);
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .app-shell::before {
+                content: "";
+                position: absolute;
+                inset: -140px;
+                background:
+                    radial-gradient(
+                        circle at 0% 0%,
+                        rgba(59, 130, 246, 0.08),
+                        transparent 55%
+                    ),
+                    radial-gradient(
+                        circle at 100% 0%,
+                        rgba(34, 197, 94, 0.08),
+                        transparent 55%
+                    );
+                opacity: 0.35;
+                pointer-events: none;
+                z-index: 0;
+            }
+
+            .app-inner {
+                position: relative;
+                z-index: 1;
+                display: flex;
+                flex-direction: column;
+                height: 100%;
+                gap: 12px;
+            }
+
+            header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                padding: 6px 4px 4px;
+            }
+
+            .brand {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+            .brand-logo {
+                width: 32px;
+                height: 32px;
+                border-radius: 999px;
+                background: conic-gradient(
+                    from 180deg,
+                    rgba(34, 197, 94, 0.15),
+                    rgba(59, 130, 246, 0.22),
+                    rgba(244, 63, 94, 0.2),
+                    rgba(34, 197, 94, 0.15)
+                );
+                display: grid;
+                place-items: center;
+                box-shadow:
+                    0 0 0 1px rgba(148, 163, 184, 0.15),
+                    0 20px 40px rgba(15, 23, 42, 0.9);
+            }
+
+            .brand-logo-inner {
+                width: 22px;
+                height: 22px;
+                border-radius: 999px;
+                background: radial-gradient(circle at 30% 0%, #22c55e, #15803d);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: #e5e7eb;
+                font-weight: 700;
+                font-size: 13px;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+            }
+
+            .brand-text-title {
+                font-size: 15px;
+                font-weight: 600;
+                letter-spacing: 0.04em;
+                text-transform: uppercase;
+                color: #f9fafb;
+            }
+
+            .brand-subtitle {
+                font-size: 11px;
+                color: var(--muted);
+                opacity: 0.85;
+            }
+
+            .status-pill {
+                font-size: 11px;
+                padding: 4px 10px;
+                border-radius: 999px;
+                background: rgba(15, 23, 42, 0.85);
+                border: 1px solid rgba(148, 163, 184, 0.3);
+                color: var(--muted);
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                box-shadow: 0 8px 20px rgba(15, 23, 42, 0.85);
+            }
+
+            .status-dot {
+                width: 7px;
+                height: 7px;
+                border-radius: 999px;
+                background: var(--accent);
+                box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2);
+            }
+
+            .status-pill strong {
+                color: #e5e7eb;
+                font-weight: 500;
+            }
+
+            main {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .dashboard-hero {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                padding: 10px 4px 2px;
+            }
+
+            .hero-top {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+            }
+
+            .hero-title-block {
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+            }
+
+            .hero-title {
+                font-size: 18px;
+                font-weight: 600;
+                letter-spacing: 0.03em;
+                text-transform: uppercase;
+            }
+
+            .hero-subtitle {
+                font-size: 12px;
+                color: var(--muted);
+            }
+
+            .hero-tag {
+                padding: 4px 10px;
+                border-radius: 999px;
+                border: 1px solid rgba(148, 163, 184, 0.45);
+                background: rgba(15, 23, 42, 0.9);
+                font-size: 11px;
+                color: #e5e7eb;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+            }
+
+            .hero-tag-dot {
+                width: 7px;
+                height: 7px;
+                border-radius: 999px;
+                background: var(--accent);
+                box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.3);
+            }
+
+            .stats-row {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 8px;
+                margin-top: 2px;
+            }
+
+            .stat-card {
+                border-radius: 14px;
+                padding: 8px 9px;
+                background:
+                    radial-gradient(
+                        circle at 0 0,
+                        rgba(34, 197, 94, 0.13),
+                        transparent 55%
+                    ),
+                    rgba(15, 23, 42, 0.95);
+                border: 1px solid rgba(148, 163, 184, 0.4);
+                box-shadow: 0 14px 35px rgba(15, 23, 42, 0.95);
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            .stat-label {
+                font-size: 10px;
+                text-transform: uppercase;
+                letter-spacing: 0.09em;
+                color: var(--muted);
+            }
+
+            .stat-value {
+                font-size: 16px;
+                font-weight: 600;
+                color: #f9fafb;
+            }
+
+            .stat-sub {
+                font-size: 10px;
+                color: var(--muted);
+            }
+
+            .screen {
+                display: none;
+                flex-direction: column;
+                gap: 14px;
+                height: 100%;
+            }
+
+            .screen.active {
+                display: flex;
+            }
+
+            .screen-card {
+                flex: 1;
+                padding: 16px 14px 14px;
+                border-radius: var(--radius-lg);
+                background: #020617;
+                border: 1px solid rgba(148, 163, 184, 0.3);
+                box-shadow: var(--shadow-soft);
+                backdrop-filter: blur(var(--blur));
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                min-height: 0;
+            }
+
+            .screen-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                margin-bottom: 2px;
+            }
+
+            .screen-title {
+                font-size: 17px;
+                font-weight: 600;
+                color: #f9fafb;
+                letter-spacing: 0.02em;
+            }
+
+            .screen-subtitle {
+                font-size: 12px;
+                color: var(--muted);
+            }
+
+            .chip-row {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                margin-top: 4px;
+            }
+
+            .chip {
+                padding: 8px 13px;
+                border-radius: 999px;
+                border: 1px solid rgba(148, 163, 184, 0.35);
+                background: #020617;
+                color: #e5e7eb;
+                font-size: 13px;
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                cursor: pointer;
+                transition: all 0.18s ease-out;
+                box-shadow: 0 12px 28px rgba(15, 23, 42, 0.85);
+            }
+
+            .chip span.dot {
+                width: 8px;
+                height: 8px;
+                border-radius: 999px;
+                background: rgba(148, 163, 184, 0.7);
+            }
+
+            .chip:hover {
+                transform: translateY(-1px) translateZ(0);
+                border-color: rgba(226, 232, 240, 0.9);
+                box-shadow: 0 14px 35px rgba(15, 23, 42, 0.95);
+            }
+
+            .chip.active {
+                background: radial-gradient(
+                    circle at 0 0,
+                    var(--accent-strong),
+                    rgba(15, 23, 42, 0.9)
+                );
+                border-color: rgba(52, 211, 153, 0.95);
+            }
+
+            .chip.active span.dot {
+                background: var(--accent);
+                box-shadow: 0 0 0 5px rgba(34, 197, 94, 0.25);
+            }
+
+            .chip-label {
+                font-weight: 500;
+                letter-spacing: 0.02em;
+            }
+
+            .chip-sub {
+                font-size: 11px;
+                color: var(--muted);
+            }
+
+            .list {
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 8px;
+                margin-top: 10px;
+                overflow-y: auto;
+                padding-right: 2px;
+            }
+
+            @media (min-width: 420px) {
+                .list {
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                }
+            }
+
+            .list-item {
+                border-radius: var(--radius-md);
+                border: 1px solid rgba(148, 163, 184, 0.35);
+                background: #020617;
+                padding: 10px 11px 9px;
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 6px;
+                cursor: pointer;
+                transition: all 0.16s ease-out;
+                box-shadow: 0 14px 30px rgba(15, 23, 42, 0.95);
+            }
+
+            .list-item:hover {
+                transform: translateY(-1px);
+                border-color: rgba(226, 232, 240, 0.9);
+                box-shadow: 0 16px 38px rgba(15, 23, 42, 0.98);
+            }
+
+            .list-item-main {
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+            }
+
+            .list-item-title {
+                font-size: 14px;
+                font-weight: 500;
+                color: #e5e7eb;
+            }
+
+            .list-item-sub {
+                font-size: 11px;
+                color: var(--muted);
+            }
+
+            .list-item-meta {
+                margin-top: 2px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                font-size: 10px;
+                color: var(--muted);
+                opacity: 0.9;
+            }
+
+            .back-btn {
+                border-radius: 999px;
+                border: 1px solid rgba(148, 163, 184, 0.45);
+                background: #020617;
+                color: #e5e7eb;
+                padding: 6px 11px;
+                font-size: 12px;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                cursor: pointer;
+                transition: all 0.15s ease-out;
+                box-shadow: 0 12px 25px rgba(15, 23, 42, 0.9);
+            }
+
+            .back-btn:hover {
+                transform: translateY(-1px);
+                box-shadow: 0 14px 30px rgba(15, 23, 42, 0.98);
+                border-color: rgba(226, 232, 240, 0.9);
+            }
+
+            .back-arrow {
+                width: 14px;
+                height: 14px;
+                border-radius: 999px;
+                border: 1px solid rgba(148, 163, 184, 0.7);
+                display: grid;
+                place-items: center;
+                font-size: 9px;
+                color: var(--muted);
+            }
+
+            .exercise-title-chip {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                padding: 6px 11px;
+                border-radius: 999px;
+                border: 1px solid rgba(148, 163, 184, 0.5);
+                background: #020617;
+                font-size: 12px;
+                color: #e5e7eb;
+                box-shadow: 0 12px 28px rgba(15, 23, 42, 0.95);
+            }
+
+            .pill-label {
+                font-size: 11px;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                color: var(--muted);
+            }
+
+            .pill-value {
+                font-weight: 500;
+            }
+
+            .session-columns {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                margin-top: 6px;
+                min-height: 0;
+            }
+
+            @media (min-width: 400px) {
+                .session-columns {
+                    flex-direction: row;
+                }
+            }
+
+            .session-card {
+                flex: 1;
+                border-radius: var(--radius-md);
+                border: 1px solid rgba(148, 163, 184, 0.35);
+                background: #020617;
+                padding: 10px 10px 8px;
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                box-shadow: 0 14px 32px rgba(15, 23, 42, 0.98);
+                min-height: 0;
+            }
+
+            .session-card-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 6px;
+            }
+
+            .session-card-title {
+                font-size: 12px;
+                font-weight: 500;
+                color: #e5e7eb;
+                letter-spacing: 0.04em;
+                text-transform: uppercase;
+            }
+
+            .session-badge {
+                font-size: 11px;
+                padding: 3px 8px;
+                border-radius: 999px;
+                border: 1px solid rgba(148, 163, 184, 0.55);
+                color: var(--muted);
+                background: #020617;
+            }
+
+            .session-body {
+                font-size: 11px;
+                color: var(--muted);
+                max-height: 120px;
+                overflow-y: auto;
+                padding-right: 2px;
+            }
+
+            .session-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-top: 4px;
+                font-size: 11px;
+            }
+
+            .session-table th,
+            .session-table td {
+                padding: 3px 5px;
+                text-align: right;
+                white-space: nowrap;
+            }
+
+            .session-table th:first-child,
+            .session-table td:first-child {
+                text-align: left;
+            }
+
+            .session-table thead {
+                color: #9ca3af;
+            }
+
+            .session-table tbody tr:nth-child(odd) {
+                background: rgba(15, 23, 42, 0.75);
+            }
+
+            .session-table tbody tr:nth-child(even) {
+                background: rgba(15, 23, 42, 0.5);
+            }
+
+            .session-table tbody td {
+                color: #e5e7eb;
+            }
+
+            .set-row {
+                display: grid;
+                grid-template-columns: auto 1fr 1fr auto;
+                column-gap: 8px;
+                row-gap: 4px;
+                align-items: center;
+                padding: 8px 8px 6px;
+                border-radius: 13px;
+                border: 1px solid rgba(31, 41, 55, 0.95);
+                background: linear-gradient(
+                    135deg,
+                    rgba(15, 23, 42, 0.98),
+                    rgba(15, 23, 42, 0.9)
+                );
+            }
+
+            .set-remark-input {
+                grid-column: 1 / -1;
+                margin-top: 4px;
+            }
+
+            .set-remark-input input {
+                width: 100%;
+                border-radius: 9px;
+                border: 1px solid rgba(55, 65, 81, 0.9);
+                background: rgba(15, 23, 42, 0.98);
+                padding: 5px 9px;
+                font-size: 12px;
+                color: #e5e7eb;
+                outline: none;
+            }
+
+            .set-label {
+                font-size: 11px;
+                color: var(--muted);
+                padding: 0 4px;
+                white-space: nowrap;
+            }
+
+            .input-wrap {
+                position: relative;
+                display: flex;
+                align-items: center;
+            }
+
+            .input-wrap input {
+                width: 100%;
+                border-radius: 9px;
+                border: 1px solid rgba(55, 65, 81, 0.95);
+                background: rgba(15, 23, 42, 0.98);
+                padding: 5px 9px 5px 8px;
+                font-size: 12px;
+                color: #e5e7eb;
+                outline: none;
+                -moz-appearance: textfield;
+            }
+
+            .input-wrap input::-webkit-outer-spin-button,
+            .input-wrap input::-webkit-inner-spin-button {
+                -webkit-appearance: none;
+                margin: 0;
+            }
+
+            .input-wrap span.unit {
+                position: absolute;
+                right: 7px;
+                font-size: 10px;
+                color: var(--muted);
+            }
+
+            .set-remove-btn {
+                border-radius: 999px;
+                border: 1px solid rgba(148, 163, 184, 0.45);
+                background: rgba(15, 23, 42, 0.9);
+                color: var(--muted);
+                width: 22px;
+                height: 22px;
+                display: grid;
+                place-items: center;
+                font-size: 13px;
+                cursor: pointer;
+                transition: all 0.16s ease-out;
+            }
+
+            .set-remove-btn:hover {
+                color: #fecaca;
+                border-color: rgba(248, 113, 113, 0.9);
+                background: rgba(127, 29, 29, 0.9);
+                box-shadow: 0 10px 25px rgba(127, 29, 29, 0.9);
+                transform: translateY(-1px);
+            }
+
+            .sets-list {
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                margin-top: 4px;
+                max-height: 180px;
+                overflow-y: auto;
+                padding-right: 2px;
+            }
+
+            .bottom-bar {
+                display: flex;
+                gap: 8px;
+                margin-top: 4px;
+            }
+
+            .btn {
+                flex: 1;
+                border-radius: 999px;
+                padding: 10px 14px;
+                border: none;
+                font-size: 14px;
+                font-weight: 500;
+                letter-spacing: 0.02em;
+                cursor: pointer;
+                transition: all 0.15s ease-out;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                box-shadow: 0 18px 50px rgba(15, 23, 42, 1);
+            }
+
+            .btn-secondary {
+                background: #020617;
+                color: var(--muted);
+                border: 1px solid rgba(148, 163, 184, 0.5);
+            }
+
+            .btn-secondary:hover:not(:disabled) {
+                color: #e5e7eb;
+                border-color: rgba(226, 232, 240, 0.95);
+                box-shadow: 0 20px 55px rgba(15, 23, 42, 1);
+                transform: translateY(-1px);
+            }
+
+            .btn-primary {
+                background: linear-gradient(135deg, #4ade80, #16a34a);
+                color: #022c22;
+                border-radius: 999px;
+                border: 1px solid rgba(22, 163, 74, 0.95);
+            }
+
+            .btn-primary:hover:not(:disabled) {
+                box-shadow:
+                    0 0 0 1px rgba(134, 239, 172, 0.6),
+                    0 22px 60px rgba(22, 163, 74, 0.95);
+                transform: translateY(-1.5px) translateZ(0);
+            }
+
+            .btn-primary:disabled {
+                opacity: 0.7;
+                cursor: default;
+                box-shadow: none;
+            }
+
+            .btn-icon-circle {
+                width: 18px;
+                height: 18px;
+                border-radius: 999px;
+                border: 1px solid rgba(15, 23, 42, 0.95);
+                display: grid;
+                place-items: center;
+                font-size: 11px;
+                background: rgba(248, 250, 252, 0.9);
+                color: #166534;
+            }
+
+            .message {
+                font-size: 11px;
+                margin-top: 6px;
+            }
+
+            .message-muted {
+                color: var(--muted);
+            }
+
+            .message-error {
+                color: #fecaca;
+            }
+
+            .message-success {
+                color: #bbf7d0;
+            }
+
+            .weight-card {
+                margin-top: 8px;
+                border-radius: 18px;
+                padding: 10px 11px 10px;
+                border: 1px solid rgba(148, 163, 184, 0.35);
+                background:
+                    radial-gradient(
+                        circle at 0 0,
+                        rgba(34, 197, 94, 0.18),
+                        transparent 55%
+                    ),
+                    rgba(15, 23, 42, 0.96);
+                box-shadow: 0 18px 45px rgba(15, 23, 42, 0.9);
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .weight-card-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                font-size: 12px;
+                color: var(--muted);
+            }
+
+            .weight-card-header-title {
+                font-size: 13px;
+                font-weight: 500;
+                color: #e5e7eb;
+            }
+
+            .weight-form-row {
+                display: flex;
+                gap: 8px;
+                align-items: center;
+            }
+
+            .weight-form-row .input-wrap input {
+                padding-block: 6px;
+            }
+
+            .weight-datetime-input {
+                margin-top: 4px;
+                width: 100%;
+                border-radius: 10px;
+                border: 1px solid rgba(55, 65, 81, 0.9);
+                background: rgba(15, 23, 42, 0.98);
+                padding: 6px 9px;
+                font-size: 11px;
+                color: #e5e7eb;
+            }
+
+            .weight-chart {
+                margin-top: 4px;
+                width: 100%;
+                height: 80px;
+                border-radius: 12px;
+                border: 1px dashed rgba(55, 65, 81, 0.9);
+                background: radial-gradient(
+                    circle at 0 0,
+                    rgba(34, 197, 94, 0.08),
+                    transparent 60%
+                );
+                padding: 4px 6px;
+                box-sizing: border-box;
+            }
+
+            .loading-dot {
+                display: inline-block;
+                width: 6px;
+                height: 6px;
+                border-radius: 999px;
+                background: rgba(148, 163, 184, 0.7);
+                box-shadow:
+                    -10px 0 0 rgba(148, 163, 184, 0.5),
+                    10px 0 0 rgba(148, 163, 184, 0.5);
+                animation: dots 1s infinite ease-in-out;
+            }
+
+            @keyframes dots {
+                0%,
+                80%,
+                100% {
+                    box-shadow:
+                        -10px 0 0 rgba(148, 163, 184, 0.6),
+                        10px 0 0 rgba(148, 163, 184, 0.6);
+                }
+                40% {
+                    box-shadow:
+                        0 0 0 rgba(148, 163, 184, 0.6),
+                        0 0 0 rgba(148, 163, 184, 0.6);
+                }
+            }
+
+            footer {
+                font-size: 10px;
+                color: rgba(148, 163, 184, 0.8);
+                text-align: center;
+                margin-top: 2px;
+            }
+
+            .small-strong {
+                color: #e5e7eb;
+                font-weight: 500;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="app-shell">
+            <div class="app-inner">
+                <header>
+                    <div class="brand">
+                        <div class="brand-logo">
+                            <div class="brand-logo-inner">GL</div>
+                        </div>
+                        <div>
+                            <div class="brand-text-title">Gym Logger</div>
+                            <div class="brand-subtitle">
+                                Minimal push / pull / legs tracker
+                            </div>
+                        </div>
+                    </div>
+                    <div class="status-pill" id="status-pill">
+                        <span class="status-dot"></span>
+                        <span><strong>Online</strong> API</span>
+                    </div>
+                </header>
+
+                <main>
+                    <section id="screen-categories" class="screen active">
+                        <div class="dashboard-hero">
+                            <div class="hero-top">
+                                <div class="hero-title-block">
+                                    <div class="hero-title">
+                                        Today&apos;s work
+                                    </div>
+                                    <div
+                                        class="hero-subtitle"
+                                        id="hero-date-label"
+                                    >
+                                        Loading date…
+                                    </div>
+                                </div>
+                                <div class="hero-tag">
+                                    <span class="hero-tag-dot"></span>
+                                    <span id="hero-tag-label"
+                                        >Let&apos;s get a session in</span
+                                    >
+                                </div>
+                            </div>
+                            <div class="stats-row">
+                                <div class="stat-card">
+                                    <div class="stat-label">
+                                        Avg weight · today
+                                    </div>
+                                    <div
+                                        class="stat-value"
+                                        id="stat-weight-today"
+                                    >
+                                        —
+                                    </div>
+                                    <div class="stat-sub">kg</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-label">
+                                        Avg weight · this week
+                                    </div>
+                                    <div
+                                        class="stat-value"
+                                        id="stat-weight-week"
+                                    >
+                                        —
+                                    </div>
+                                    <div class="stat-sub">kg</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-label">
+                                        Avg weight · this month
+                                    </div>
+                                    <div
+                                        class="stat-value"
+                                        id="stat-weight-month"
+                                    >
+                                        —
+                                    </div>
+                                    <div class="stat-sub">
+                                        Rolling averages in kg
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="weight-card">
+                                <div class="weight-card-header">
+                                    <div class="weight-card-header-title">
+                                        Bodyweight log
+                                    </div>
+                                    <div>
+                                        <span class="small-strong">Trend</span>
+                                        <span style="color: var(--muted)">
+                                            · last 14 days
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="weight-form-row">
+                                    <div class="input-wrap" style="flex: 1">
+                                        <input
+                                            id="weight-kg-input"
+                                            type="number"
+                                            min="0"
+                                            step="0.1"
+                                            inputmode="decimal"
+                                            placeholder="Weight"
+                                        />
+                                        <span class="unit">kg</span>
+                                    </div>
+                                    <button
+                                        id="save-weight-btn"
+                                        type="button"
+                                        class="btn-primary"
+                                        style="
+                                            flex: 0 0 auto;
+                                            padding: 7px 14px;
+                                            font-size: 12px;
+                                        "
+                                    >
+                                        Save
+                                    </button>
+                                </div>
+                                <input
+                                    id="weight-datetime-input"
+                                    type="datetime-local"
+                                    class="weight-datetime-input"
+                                />
+                                <div
+                                    id="weight-message"
+                                    class="message message-muted"
+                                >
+                                    Default is now. Adjust if you logged
+                                    earlier.
+                                </div>
+                                <div
+                                    id="weight-chart"
+                                    class="weight-chart"
+                                ></div>
+                            </div>
+                        </div>
+                        <div class="screen-card">
+                            <div class="screen-header">
+                                <div>
+                                    <div class="screen-title">
+                                        Choose workout focus
+                                    </div>
+                                    <div class="screen-subtitle">
+                                        Tap a category to dive into exercises.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="category-chips" class="chip-row"></div>
+
+                            <div class="list" id="category-list-info">
+                                <div class="message message-muted">
+                                    <span class="loading-dot"></span>
+                                    Loading exercises from your sheet…
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="screen-exercises" class="screen">
+                        <div class="screen-card">
+                            <div class="screen-header">
+                                <button
+                                    class="back-btn"
+                                    id="back-to-categories-btn"
+                                >
+                                    <span class="back-arrow">&larr;</span>
+                                    <span>Category</span>
+                                </button>
+                                <div class="exercise-title-chip">
+                                    <span class="pill-label">Category</span>
+                                    <span
+                                        class="pill-value"
+                                        id="current-category-label"
+                                        >Push</span
+                                    >
+                                </div>
+                            </div>
+                            <div class="screen-subtitle">
+                                Pick an exercise to view last session and log
+                                new sets, or add your own. Long‑press entries to
+                                make them favourites (coming soon).
+                            </div>
+
+                            <div class="chip-row" id="exercise-add-row"></div>
+
+                            <div class="list" id="exercise-list"></div>
+                            <div
+                                class="message message-muted"
+                                id="exercise-message"
+                            ></div>
+                        </div>
+                    </section>
+
+                    <section id="screen-logging" class="screen">
+                        <div class="screen-card">
+                            <div class="screen-header">
+                                <button
+                                    class="back-btn"
+                                    id="back-to-exercises-btn"
+                                >
+                                    <span class="back-arrow">&larr;</span>
+                                    <span>Exercises</span>
+                                </button>
+                                <div class="exercise-title-chip">
+                                    <span class="pill-label">Exercise</span>
+                                    <span
+                                        class="pill-value"
+                                        id="logging-exercise-name"
+                                    ></span>
+                                </div>
+                            </div>
+
+                            <div class="session-columns">
+                                <div class="session-card">
+                                    <div class="session-card-header">
+                                        <div class="session-card-title">
+                                            Last session
+                                        </div>
+                                        <div
+                                            class="session-badge"
+                                            id="last-session-date"
+                                        >
+                                            No history
+                                        </div>
+                                    </div>
+                                    <div
+                                        class="session-body"
+                                        id="last-session-body"
+                                    >
+                                        <span class="message message-muted">
+                                            No previous logs for this exercise
+                                            yet.
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="session-card">
+                                    <div class="session-card-header">
+                                        <div class="session-card-title">
+                                            Today&apos;s sets
+                                        </div>
+                                        <button
+                                            id="add-set-btn"
+                                            class="btn-secondary"
+                                            style="
+                                                flex: 0 0 auto;
+                                                padding: 4px 9px;
+                                                font-size: 11px;
+                                            "
+                                        >
+                                            <span class="btn-icon-circle"
+                                                >+</span
+                                            >
+                                            <span>Add set</span>
+                                        </button>
+                                    </div>
+                                    <div class="session-body">
+                                        <div
+                                            class="sets-list"
+                                            id="sets-list"
+                                        ></div>
+                                        <div class="message message-muted">
+                                            Tip: log only the working sets that
+                                            matter.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bottom-bar">
+                                <button
+                                    id="reset-sets-btn"
+                                    class="btn btn-secondary"
+                                    type="button"
+                                >
+                                    Clear
+                                </button>
+                                <button
+                                    id="save-workout-btn"
+                                    class="btn btn-primary"
+                                    type="button"
+                                >
+                                    <span class="btn-icon-circle"
+                                        >&#10003;</span
+                                    >
+                                    <span>Save workout</span>
+                                </button>
+                            </div>
+                            <div
+                                id="logging-message"
+                                class="message message-muted"
+                            ></div>
+                        </div>
+                    </section>
+                </main>
+
+                <footer>
+                    <span class="small-strong">Google Sheets</span> powered ·
+                    single-file app
+                </footer>
+            </div>
+        </div>
+
+        <script>
+            const API_URL =
+                "https://script.google.com/macros/s/AKfycbwqHhFDqy_fkEjJYInc-5kBQ8sbT8ipNAWM0APXoTwM5lGKb-_EQv1_vwPPG0cmLBPvxA/exec";
+
+            const state = {
+                categories: [],
+                exercisesByCategory: {},
+                currentCategory: null,
+                currentExercise: null,
+                currentSets: [],
+            };
+
+            function $(id) {
+                return document.getElementById(id);
+            }
+
+            function setStatus(online, text) {
+                const pill = $("status-pill");
+                if (!pill) return;
+                const strongText = pill.querySelector("strong");
+                const labelSpan = pill.lastElementChild;
+                if (online) {
+                    pill.style.borderColor = "rgba(34,197,94,0.6)";
+                    pill.querySelector(".status-dot").style.background =
+                        "#22c55e";
+                    strongText.textContent = "Online";
+                    labelSpan.childNodes[1].nodeValue = " API";
+                } else {
+                    pill.style.borderColor = "rgba(248,113,113,0.8)";
+                    pill.querySelector(".status-dot").style.background =
+                        "#f97373";
+                    strongText.textContent = "Offline";
+                    labelSpan.childNodes[1].nodeValue = " API";
+                }
+                if (text) {
+                    labelSpan.childNodes[1].nodeValue = " " + text;
+                }
+            }
+
+            async function apiGet(params) {
+                const url =
+                    API_URL + "?" + new URLSearchParams(params).toString();
+                console.log("[apiGet] Request URL:", url);
+                const res = await fetch(url, {
+                    method: "GET",
+                    // No credentials when loading file:// to avoid CORS mismatch
+                    // credentials: "include",
+                });
+                console.log(
+                    "[apiGet] Response status:",
+                    res.status,
+                    res.statusText,
+                );
+                if (!res.ok) {
+                    const text = await res.text().catch(() => "");
+                    console.log("[apiGet] Raw response text:", text);
+                    throw new Error(
+                        "Network error: " + res.status + " " + res.statusText,
+                    );
+                }
+                const json = await res.json();
+                console.log("[apiGet] Parsed JSON:", json);
+                return json;
+            }
+
+            async function apiPost(body) {
+                console.log("[apiPost] Request body:", body);
+                // Send as application/x-www-form-urlencoded to avoid CORS preflight
+                const params = new URLSearchParams();
+                params.set("payload", JSON.stringify(body));
+
+                const res = await fetch(API_URL, {
+                    method: "POST",
+                    body: params,
+                });
+                console.log(
+                    "[apiPost] Response status:",
+                    res.status,
+                    res.statusText,
+                );
+                if (!res.ok) {
+                    const text = await res.text().catch(() => "");
+                    console.log("[apiPost] Raw response text:", text);
+                    throw new Error(
+                        "Network error: " + res.status + " " + res.statusText,
+                    );
+                }
+                const json = await res.json();
+                console.log("[apiPost] Parsed JSON:", json);
+                return json;
+            }
+
+            function showScreen(id) {
+                document.querySelectorAll(".screen").forEach((el) => {
+                    el.classList.toggle("active", el.id === id);
+                });
+            }
+
+            function renderCategories() {
+                const chipContainer = $("category-chips");
+                const infoList = $("category-list-info");
+                chipContainer.innerHTML = "";
+                infoList.innerHTML = "";
+
+                if (!state.categories.length) {
+                    infoList.innerHTML =
+                        '<div class="message message-error">No categories found. Check your <strong>Exercises</strong> sheet and Apps Script.</div>';
+                    return;
+                }
+
+                state.categories.forEach((cat) => {
+                    const chip = document.createElement("button");
+                    chip.className = "chip";
+                    chip.innerHTML = `
+          <span class="dot"></span>
+          <span class="chip-label">${cat}</span>
+          <span class="chip-sub">${
+              (state.exercisesByCategory[cat] || []).length
+          } exercises</span>
+        `;
+                    chip.addEventListener("click", () => {
+                        state.currentCategory = cat;
+                        $("current-category-label").textContent = cat;
+                        renderExerciseList();
+                        showScreen("screen-exercises");
+                    });
+                    chipContainer.appendChild(chip);
+                });
+
+                infoList.innerHTML = `
+        <div class="list-item">
+          <div class="list-item-main">
+            <div class="list-item-title">Exercises loaded</div>
+            <div class="list-item-sub">
+              Categories: ${
+                  state.categories.length
+              } · Total exercises: ${Object.values(
+                  state.exercisesByCategory,
+              ).reduce((sum, arr) => sum + arr.length, 0)}
+            </div>
+          </div>
+          <div class="list-item-meta">Sheets sync</div>
+        </div>
+      `;
+            }
+
+            function renderExerciseList() {
+                const container = $("exercise-list");
+                const msg = $("exercise-message");
+                const addRow = $("exercise-add-row");
+                container.innerHTML = "";
+                msg.textContent = "";
+                addRow.innerHTML = "";
+
+                const cat = state.currentCategory;
+                const exercises = state.exercisesByCategory[cat] || [];
+
+                // --- add-exercise UI ---
+                const addWrapper = document.createElement("div");
+                addWrapper.className = "list-item";
+                addWrapper.style.display = "flex";
+                addWrapper.style.alignItems = "center";
+                addWrapper.style.gap = "8px";
+                addWrapper.style.cursor = "default";
+
+                const input = document.createElement("input");
+                input.type = "text";
+                input.placeholder = "Add custom exercise…";
+                input.style.flex = "1";
+                input.style.fontSize = "13px";
+                input.style.padding = "7px 10px";
+                input.style.borderRadius = "999px";
+                input.style.border = "1px solid rgba(55,65,81,0.9)";
+                input.style.background = "rgba(15,23,42,0.98)";
+                input.style.color = "#e5e7eb";
+
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "btn-secondary";
+                btn.style.flex = "0 0 auto";
+                btn.style.padding = "7px 12px";
+                btn.style.fontSize = "12px";
+                btn.textContent = "Add";
+
+                addWrapper.appendChild(input);
+                addWrapper.appendChild(btn);
+
+                const addMsg = document.createElement("div");
+                addMsg.className = "message message-muted";
+                addMsg.textContent =
+                    "New exercises will be saved into this category.";
+
+                addRow.appendChild(addWrapper);
+                addRow.appendChild(addMsg);
+
+                async function handleAddExercise() {
+                    const name = input.value.trim();
+                    if (!name) {
+                        addMsg.className = "message message-error";
+                        addMsg.textContent = "Enter a name first.";
+                        return;
+                    }
+                    btn.disabled = true;
+                    addMsg.className = "message message-muted";
+                    addMsg.textContent = "Saving exercise to Google Sheets…";
+                    try {
+                        const payload = {
+                            action: "addExercise",
+                            category: cat,
+                            exerciseName: name,
+                        };
+                        const res = await apiPost(payload);
+                        if (!res.success) {
+                            throw new Error(res.error || "API error");
+                        }
+                        // update local state
+                        if (!state.exercisesByCategory[cat]) {
+                            state.exercisesByCategory[cat] = [];
+                        }
+                        state.exercisesByCategory[cat].push(name);
+                        renderExerciseList();
+                        addMsg.className = "message message-success";
+                        addMsg.textContent = "Exercise added.";
+                    } catch (err) {
+                        console.error(err);
+                        addMsg.className = "message message-error";
+                        addMsg.textContent =
+                            "Could not add exercise. Check Apps Script / network.";
+                    } finally {
+                        btn.disabled = false;
+                    }
+                }
+
+                btn.addEventListener("click", handleAddExercise);
+                input.addEventListener("keydown", (e) => {
+                    if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleAddExercise();
+                    }
+                });
+
+                // --- exercise list ---
+                if (!exercises.length) {
+                    msg.className = "message message-error";
+                    msg.textContent =
+                        "No exercises found for this category. Add one above.";
+                    return;
+                }
+
+                exercises.forEach((exName, idx) => {
+                    const item = document.createElement("button");
+                    item.className = "list-item";
+                    item.innerHTML = `
+          <div class="list-item-main">
+            <div class="list-item-title">${exName}</div>
+            <div class="list-item-sub">Tap to view last session</div>
+          </div>
+          <div class="list-item-meta">#${idx + 1}</div>
+        `;
+                    item.addEventListener("click", () =>
+                        handleSelectExercise(exName),
+                    );
+                    container.appendChild(item);
+                });
+            }
+
+            function resetCurrentSets() {
+                state.currentSets = [{ weight: "", reps: "", remark: "" }];
+                renderCurrentSets();
+            }
+
+            function renderCurrentSets() {
+                const container = $("sets-list");
+                container.innerHTML = "";
+
+                if (!state.currentSets.length) {
+                    state.currentSets = [{ weight: "", reps: "", remark: "" }];
+                }
+
+                state.currentSets.forEach((set, index) => {
+                    const row = document.createElement("div");
+                    row.className = "set-row";
+                    row.innerHTML = `
+          <div class="set-label">Set ${index + 1}</div>
+          <div class="input-wrap">
+            <input
+              type="number"
+              min="0"
+              inputmode="decimal"
+              placeholder="kg"
+              value="${set.weight}"
+            />
+            <span class="unit">kg</span>
+          </div>
+          <div class="input-wrap">
+            <input
+              type="number"
+              min="0"
+              inputmode="numeric"
+              placeholder="reps"
+              value="${set.reps}"
+            />
+            <span class="unit">reps</span>
+          </div>
+          <button class="set-remove-btn" type="button">&times;</button>
+          <div class="set-remark-input">
+            <input
+              type="text"
+              placeholder="Remark (optional)"
+              value="${set.remark || ""}"
+            />
+          </div>
+        `;
+
+                    const inputs = row.querySelectorAll("input");
+                    const weightInput = inputs[0];
+                    const repsInput = inputs[1];
+                    const remarkInput = inputs[2];
+                    const removeBtn = row.querySelector(".set-remove-btn");
+
+                    weightInput.addEventListener("input", (e) => {
+                        state.currentSets[index].weight = e.target.value;
+                    });
+
+                    repsInput.addEventListener("input", (e) => {
+                        state.currentSets[index].reps = e.target.value;
+                    });
+
+                    remarkInput.addEventListener("input", (e) => {
+                        state.currentSets[index].remark = e.target.value;
+                    });
+
+                    removeBtn.addEventListener("click", () => {
+                        if (state.currentSets.length === 1) {
+                            state.currentSets[0] = { weight: "", reps: "" };
+                        } else {
+                            state.currentSets.splice(index, 1);
+                        }
+                        renderCurrentSets();
+                    });
+
+                    container.appendChild(row);
+                });
+            }
+
+            function renderLastSessionView(payload) {
+                const dateBadge = $("last-session-date");
+                const body = $("last-session-body");
+
+                if (!payload || !payload.latestDate || !payload.sets?.length) {
+                    dateBadge.textContent = "No history";
+                    body.innerHTML =
+                        '<span class="message message-muted">No previous logs for this exercise yet.</span>';
+                    return;
+                }
+
+                dateBadge.textContent = payload.latestDate;
+
+                const table = document.createElement("table");
+                table.className = "session-table";
+                table.innerHTML = `
+        <thead>
+          <tr>
+            <th>Set</th>
+            <th>Weight</th>
+            <th>Reps</th>
+            <th>Remark</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${payload.sets
+              .map(
+                  (s) => `
+            <tr>
+              <td>${s.setNumber}</td>
+              <td>${s.weight}</td>
+              <td>${s.reps}</td>
+              <td>${(s.remark ?? "").toString()}</td>
+            </tr>
+          `,
+              )
+              .join("")}
+        </tbody>
+      `;
+                body.innerHTML = "";
+                body.appendChild(table);
+            }
+
+            async function handleSelectExercise(exName) {
+                state.currentExercise = exName;
+                const titleEl = $("logging-exercise-name");
+                if (titleEl) titleEl.textContent = exName;
+                $("logging-message").className = "message message-muted";
+                $("logging-message").textContent = "Loading last session…";
+
+                showScreen("screen-logging");
+                resetCurrentSets();
+
+                try {
+                    const data = await apiGet({
+                        action: "getLastLogs",
+                        exercise: exName,
+                    });
+                    if (!data.success) {
+                        throw new Error(data.error || "Unknown API error");
+                    }
+                    renderLastSessionView(data);
+                    $("logging-message").textContent =
+                        "You&apos;re good to go.";
+                    setStatus(true);
+                } catch (err) {
+                    console.error(err);
+                    $("logging-message").className = "message message-error";
+                    $("logging-message").textContent =
+                        "Could not load last session. You can still log new sets.";
+                    setStatus(false, "check script");
+                }
+            }
+
+            async function handleSaveWorkout() {
+                const messageEl = $("logging-message");
+                messageEl.className = "message message-muted";
+
+                const cleanSets = state.currentSets
+                    .map((s) => ({
+                        weight: s.weight?.trim?.() ?? "",
+                        reps: s.reps?.trim?.() ?? "",
+                        remark: (s.remark ?? "").toString().trim(),
+                    }))
+                    .filter((s) => s.weight !== "" && s.reps !== "");
+
+                if (!cleanSets.length) {
+                    messageEl.className = "message message-error";
+                    messageEl.textContent =
+                        "Add at least one set with weight and reps.";
+                    return;
+                }
+
+                $("save-workout-btn").disabled = true;
+                messageEl.innerHTML =
+                    '<span class="loading-dot"></span> Saving to Google Sheets…';
+
+                try {
+                    const body = {
+                        action: "saveLogs",
+                        exercise: state.currentExercise,
+                        sets: cleanSets,
+                    };
+                    const data = await apiPost(body);
+                    if (!data.success) {
+                        throw new Error(data.error || "Unknown API error");
+                    }
+
+                    messageEl.className = "message message-success";
+                    messageEl.textContent = "Workout saved. Nice work.";
+                    setStatus(true);
+
+                    try {
+                        const updated = await apiGet({
+                            action: "getLastLogs",
+                            exercise: state.currentExercise,
+                        });
+                        if (updated.success) renderLastSessionView(updated);
+                    } catch (e) {
+                        console.warn("Refresh last session failed:", e);
+                    }
+                } catch (err) {
+                    console.error(err);
+                    messageEl.className = "message message-error";
+                    messageEl.textContent =
+                        "Save failed. Check Apps Script / network and try again.";
+                    setStatus(false, "save failed");
+                } finally {
+                    $("save-workout-btn").disabled = false;
+                }
+            }
+
+            async function bootstrap() {
+                // Hero date & basic metrics (stored locally on this device)
+                const heroDate = $("hero-date-label");
+                if (heroDate) {
+                    const now = new Date();
+                    const dateStr = now.toLocaleDateString(undefined, {
+                        weekday: "short",
+                        month: "short",
+                        day: "numeric",
+                    });
+                    const timeStr = now.toLocaleTimeString(undefined, {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                    });
+                    heroDate.textContent = `${dateStr} · ${timeStr}`;
+                }
+
+                function loadMetrics() {
+                    try {
+                        const raw = localStorage.getItem("gymLoggerMetrics");
+                        return raw ? JSON.parse(raw) : null;
+                    } catch (_) {
+                        return null;
+                    }
+                }
+
+                function saveMetrics(m) {
+                    try {
+                        localStorage.setItem(
+                            "gymLoggerMetrics",
+                            JSON.stringify(m),
+                        );
+                    } catch (_) {}
+                }
+
+                function updateDashboardStats(metrics) {
+                    // currently only sets metrics are stored locally; weight stats come from API
+                    // left here in case we later re-use for volume/sets etc.
+                }
+
+                let metrics = loadMetrics() || {
+                    totalSets: 0,
+                    lastWorkout: "",
+                };
+
+                $("back-to-categories-btn").addEventListener("click", () => {
+                    showScreen("screen-categories");
+                });
+
+                $("back-to-exercises-btn").addEventListener("click", () => {
+                    showScreen("screen-exercises");
+                });
+
+                $("add-set-btn").addEventListener("click", () => {
+                    state.currentSets.push({
+                        weight: "",
+                        reps: "",
+                        remark: "",
+                    });
+                    renderCurrentSets();
+                });
+
+                $("reset-sets-btn").addEventListener("click", () => {
+                    resetCurrentSets();
+                    const msg = $("logging-message");
+                    msg.className = "message message-muted";
+                    msg.textContent = "Cleared. Add your working sets again.";
+                });
+
+                $("save-workout-btn").addEventListener("click", async () => {
+                    const beforeSets = state.currentSets.slice();
+                    await handleSaveWorkout();
+                    // After a successful save, increment local metrics
+                    const valid = beforeSets.filter(
+                        (s) =>
+                            (s.weight ?? "").toString().trim() !== "" &&
+                            (s.reps ?? "").toString().trim() !== "",
+                    );
+                    if (valid.length) {
+                        metrics.totalSets =
+                            (metrics.totalSets || 0) + valid.length;
+                        const today = new Date().toISOString().slice(0, 10);
+                        metrics.lastWorkout = today;
+                        saveMetrics(metrics);
+                    }
+                });
+
+                // Load exercises for categories / exercises screens
+                try {
+                    const result = await apiGet({ action: "getExercises" });
+                    if (!result.success) {
+                        throw new Error(result.error || "API returned error");
+                    }
+
+                    state.exercisesByCategory = result.data || {};
+                    state.categories = Object.keys(
+                        state.exercisesByCategory,
+                    ).sort();
+                    renderCategories();
+                    setStatus(true);
+                } catch (err) {
+                    console.error(err);
+                    setStatus(false, "not reachable");
+                    $("category-list-info").innerHTML =
+                        '<div class="message message-error">Could not load from API. Check the web app URL and permissions.</div>';
+                }
+
+                // Load bodyweight stats for dashboard + chart
+                async function loadWeightStats() {
+                    const todayEl = $("stat-weight-today");
+                    const weekEl = $("stat-weight-week");
+                    const monthEl = $("stat-weight-month");
+                    const chartEl = $("weight-chart");
+                    const msgEl = $("weight-message");
+                    if (msgEl) {
+                        msgEl.className = "message message-muted";
+                        msgEl.innerHTML =
+                            '<span class="loading-dot"></span> Loading bodyweight stats…';
+                    }
+                    try {
+                        const res = await apiGet({ action: "getWeightStats" });
+                        if (!res.success) {
+                            throw new Error(res.error || "API error");
+                        }
+                        const data = res.data || {};
+                        if (todayEl)
+                            todayEl.textContent =
+                                data.avgToday != null
+                                    ? data.avgToday.toFixed(1)
+                                    : "—";
+                        if (weekEl)
+                            weekEl.textContent =
+                                data.avgWeek != null
+                                    ? data.avgWeek.toFixed(1)
+                                    : "—";
+                        if (monthEl)
+                            monthEl.textContent =
+                                data.avgMonth != null
+                                    ? data.avgMonth.toFixed(1)
+                                    : "—";
+
+                        if (chartEl) {
+                            const series = data.series || [];
+                            if (!series.length) {
+                                chartEl.innerHTML =
+                                    '<div class="message message-muted">Log a few days of weight to see your trend.</div>';
+                            } else {
+                                const w = chartEl.clientWidth || 260;
+                                const h = chartEl.clientHeight || 80;
+                                const margin = 6;
+                                const xs = series.map((_, i) =>
+                                    series.length === 1
+                                        ? w / 2
+                                        : (i / (series.length - 1)) *
+                                              (w - margin * 2) +
+                                          margin,
+                                );
+                                const weights = series.map((p) => p.value);
+                                const minW = Math.min(...weights);
+                                const maxW = Math.max(...weights);
+                                const span = maxW - minW || 1;
+                                const ys = weights.map(
+                                    (val) =>
+                                        h -
+                                        margin -
+                                        ((val - minW) / span) *
+                                            (h - margin * 2),
+                                );
+                                const points = xs
+                                    .map((x, i) => `${x},${ys[i]}`)
+                                    .join(" ");
+                                chartEl.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+  <polyline points="${points}" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+</svg>`;
+                            }
+                        }
+                        if (msgEl) {
+                            msgEl.className = "message message-muted";
+                            msgEl.textContent =
+                                "Default is now. Adjust if you logged earlier.";
+                        }
+                    } catch (err) {
+                        console.error(err);
+                        if (todayEl) todayEl.textContent = "—";
+                        if (weekEl) weekEl.textContent = "—";
+                        if (monthEl) monthEl.textContent = "—";
+                        if (chartEl) {
+                            chartEl.innerHTML =
+                                '<div class="message message-error">Could not load weight stats.</div>';
+                        }
+                        if (msgEl) {
+                            msgEl.className = "message message-error";
+                            msgEl.textContent =
+                                "Weight stats failed to load. You can still log weight.";
+                        }
+                    }
+                }
+
+                // Init weight log inputs
+                const weightInput = $("weight-kg-input");
+                const weightDtInput = $("weight-datetime-input");
+                if (weightDtInput) {
+                    const now = new Date();
+                    const pad = (n) => String(n).padStart(2, "0");
+                    const localIso = `${now.getFullYear()}-${pad(
+                        now.getMonth() + 1,
+                    )}-${pad(now.getDate())}T${pad(
+                        now.getHours(),
+                    )}:${pad(now.getMinutes())}`;
+                    weightDtInput.value = localIso;
+                }
+
+                async function handleSaveWeight() {
+                    const msg = $("weight-message");
+                    const val = weightInput ? weightInput.value.trim() : "";
+                    const dtVal = weightDtInput
+                        ? weightDtInput.value.trim()
+                        : "";
+                    if (!val) {
+                        if (msg) {
+                            msg.className = "message message-error";
+                            msg.textContent =
+                                "Enter a weight in kg before saving.";
+                        }
+                        return;
+                    }
+                    if (!dtVal) {
+                        if (msg) {
+                            msg.className = "message message-error";
+                            msg.textContent =
+                                "Choose a date & time for this entry.";
+                        }
+                        return;
+                    }
+                    if (msg) {
+                        msg.className = "message message-muted";
+                        msg.innerHTML =
+                            '<span class="loading-dot"></span> Saving weight…';
+                    }
+                    const btn = $("save-weight-btn");
+                    if (btn) btn.disabled = true;
+                    try {
+                        const res = await apiPost({
+                            action: "saveWeight",
+                            weightKg: val,
+                            timestamp: dtVal,
+                        });
+                        if (!res.success) {
+                            throw new Error(res.error || "API error");
+                        }
+                        if (msg) {
+                            msg.className = "message message-success";
+                            msg.textContent = "Weight saved.";
+                        }
+                        if (weightInput) weightInput.value = "";
+                        await loadWeightStats();
+                    } catch (err) {
+                        console.error(err);
+                        if (msg) {
+                            msg.className = "message message-error";
+                            msg.textContent =
+                                "Could not save weight. Check Apps Script / network.";
+                        }
+                    } finally {
+                        if (btn) btn.disabled = false;
+                    }
+                }
+
+                const saveWeightBtn = $("save-weight-btn");
+                if (saveWeightBtn) {
+                    saveWeightBtn.addEventListener("click", handleSaveWeight);
+                }
+
+                loadWeightStats();
+            }
+
+            document.addEventListener("DOMContentLoaded", bootstrap);
+        </script>
+    </body>
+</html>
